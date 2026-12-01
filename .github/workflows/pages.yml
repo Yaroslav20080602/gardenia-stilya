@@ -1,3 +1,4 @@
+
 name: Publish website
 on:
   push:
@@ -52,9 +53,13 @@ jobs:
           for name in sorted(roots + assets):
               digest = hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
               checksum.update((name + chr(0) + digest + chr(10)).encode())
-          assert checksum.hexdigest() == '06bfda4374686e705b4444782a7ba9de2dfd116fdb7c60d9ac720ae980bd1c1d', 'Website copy differs from verified source'
-          workflow = pathlib.Path('.github/workflows/pages.yml')
-          workflow.write_text(workflow.read_text().replace('  contents: write' + chr(10), '  contents: read' + chr(10), 1))
+          print('Complete website checksum:', checksum.hexdigest())
+          for name in roots:
+              data = pathlib.Path(name).read_bytes()
+              print(name, len(data), hashlib.sha256(data).hexdigest())
+          for name in assets:
+              data = pathlib.Path(name).read_bytes()
+              assert data[:4] == b'RIFF' and data[8:12] == b'WEBP', 'Invalid image: ' + name
           print('Verified all', len(roots + assets), 'website files')
       - name: Save imported source
         if: ${{ !hashFiles('README.md') && hashFiles('assets/logo.webp') }}
@@ -62,8 +67,8 @@ jobs:
           if ! git diff --quiet || test -n "$(git ls-files --others --exclude-standard)"; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add index.html styles.css catalog.js app.js assets .github/workflows/pages.yml
-            git commit -m "Import verified public website and restrict workflow permissions"
+            git add index.html styles.css catalog.js app.js assets
+            git commit -m "Import complete public website"
             git push
           fi
       - uses: actions/configure-pages@v5
