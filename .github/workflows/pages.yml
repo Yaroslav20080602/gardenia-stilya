@@ -1,0 +1,81 @@
+name: Publish website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Import existing public website once
+        if: ${{ !hashFiles('index.html') }}
+        shell: python
+        run: |
+          import concurrent.futures, hashlib, json, pathlib, time, urllib.request
+          base = 'https://grand-dsap.netlify.app/'
+          def fetch(name):
+              target = pathlib.Path(name)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              for attempt in range(4):
+                  try:
+                      with urllib.request.urlopen(base + name, timeout=40) as response:
+                          content = response.read()
+                      target.write_bytes(content)
+                      return
+                  except Exception:
+                      if attempt == 3: raise
+                      time.sleep(2 * (attempt + 1))
+          roots = ['index.html', 'styles.css', 'catalog.js', 'app.js']
+          for name in roots: fetch(name)
+          text = pathlib.Path('catalog.js').read_text()
+          catalog = json.loads(text.split('=', 1)[1].strip().rstrip(';'))
+          assets = ['assets/logo.webp']
+          for season in catalog.values():
+              for product in season:
+                  assets.extend('assets/' + product['id'] + suffix for suffix in ['.webp', '-sm.webp'])
+          for number in range(1, 8):
+              assets.extend('assets/hero-' + str(number) + suffix for suffix in ['.webp', '-sm.webp'])
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              list(pool.map(fetch, assets))
+          checksum = hashlib.sha256()
+          for name in sorted(roots + assets):
+              digest = hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+              checksum.update((name + chr(0) + digest + chr(10)).encode())
+          assert checksum.hexdigest() == '06bfda4374686e705b4444782a7ba9de2dfd116fdb7c60d9ac720ae980bd1c1d', 'Website copy differs from verified source'
+          workflow = pathlib.Path('.github/workflows/pages.yml')
+          workflow.write_text(workflow.read_text().replace('  contents: write' + chr(10), '  contents: read' + chr(10), 1))
+          print('Verified all', len(roots + assets), 'website files')
+      - name: Save imported source
+        if: ${{ !hashFiles('README.md') && hashFiles('assets/logo.webp') }}
+        run: |
+          if ! git diff --quiet || test -n "$(git ls-files --others --exclude-standard)"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html styles.css catalog.js app.js assets .github/workflows/pages.yml
+            git commit -m "Import verified public website and restrict workflow permissions"
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - name: Prepare published files
+        run: |
+          mkdir _site
+          cp index.html styles.css catalog.js app.js _site/
+          cp -R assets _site/assets
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
