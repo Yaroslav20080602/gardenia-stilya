@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ee">
+  <meta name="description" content="Гармония стиля — магазин женской верхней одежды на Арбате. Демисезонные и зимние модели.">
+  <title>Гармония стиля — женская верхняя одежда</title>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script defer src="catalog.js?v=4"></script>
+  <script defer src="app.js?v=4"></script>
+</head>
+<body>
+<header class="top">
+  <button class="menu-button" type="button" aria-controls="menu" aria-haspopup="dialog" aria-label="Открыть меню"><span class="burger"></span><span class="menu-label">Меню</span></button>
+  <a class="wordmark" href="#home">Гармония стиля</a>
+  <a class="top-contact" href="#contacts">Контакты</a>
+</header>
+
+<main id="home">
+  <section class="campaign" aria-label="Главная">
+    <div class="campaign-intro">
+      <div class="intro-inner">
+        <p class="eyebrow">Женская верхняя одежда</p>
+        <h1><img src="assets/logo.webp" alt="Гармония стиля" width="660" height="245"></h1>
+        <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+        <nav class="collection-links" aria-label="Коллекции">
+          <a href="#demi">Демисезонные модели</a>
+          <a href="#winter">Зимние модели</a>
+        </nav>
+      </div>
+      <a class="story-link" href="#story">О магазине</a>
+    </div>
+    <section class="carousel" aria-label="Семь образов коллекции" tabindex="0">
+      <div class="frames"></div>
+      <div class="carousel-ui">
+        <button type="button" class="slide-button prev" aria-label="Предыдущая фотография"><span></span></button>
+        <div class="dots" aria-label="Выбрать фотографию"></div>
+        <button type="button" class="slide-button next" aria-label="Следующая фотография"><span></span></button>
+      </div>
+      <output class="slide-number" aria-live="off">01 / 07</output>
+    </section>
+    <div class="opening" aria-hidden="true"><img src="assets/logo.webp" alt="" fetchpriority="high" width="660" height="245"></div>
+  </section>
+  <section class="story" id="story">
+    <div class="story-copy">
+      <p class="eyebrow">О магазине</p>
+      <h2>История бренда</h2>
+      <p>«Гармония стиля» — магазин женской верхней одежды на Арбате. В нашей коллекции соседствуют лаконичные кожаные куртки, мягкий кашемир, меховые модели и тёплые пуховики.</p>
+      <p>В основе нашей подборки — особое внимание к силуэту и фактуре. Здесь можно выбрать лёгкую куртку на межсезонье или тёплую модель для зимы и посмотреть, как разные фасоны выглядят в готовых образах.</p>
+    </div>
+    <img src="assets/hero-6-sm.webp" alt="Кожаная куртка в магазине «Гармония стиля»" loading="lazy" width="570" height="855">
+  </section>
+</main>
+
+<main id="catalogue" hidden>
+  <div class="catalogue-intro">
+    <a class="back-link" href="#home">Главная</a>
+    <h1 id="season-title" tabindex="-1"></h1>
+    <nav class="season-links" aria-label="Разделы каталога">
+      <a href="#demi">Демисезонные модели</a>
+      <a href="#winter">Зимние модели</a>
+    </nav>
+  </div>
+  <section class="catalogue-content" aria-labelledby="season-title">
+    <p id="count" class="count"></p>
+    <div id="products" class="products"></div>
+    <button id="more" type="button" class="outline-button">Показать ещё</button>
+  </section>
+</main>
+
+<footer id="contacts">
+  <div class="footer-brand"><a href="#home">Гармония стиля</a><p>Магазин женской верхней одежды</p></div>
+  <div><h2>Контакты</h2><address><a href="tel:+79362715070">+7 (936) 271-50-70</a><a href="mailto:garmoniastilya@mail.ru">garmoniastilya@mail.ru</a><span>г. Москва, Арбат, 20</span></address></div>
+  <div><h2>Реквизиты</h2><p>ИП Ермаков Николай Николаевич<br>ИНН 891103591998<br>ОГРНИП 326508100188381</p></div>
+  <small>© 2026 Гармония стиля. Все права защищены.</small>
+</footer>
+
+<dialog id="menu" class="drawer" aria-label="Меню">
+  <button class="close-button" type="button" aria-label="Закрыть меню">×</button>
+  <p class="eyebrow">Каталог</p>
+  <nav aria-label="Основное меню"><a href="#demi">Демисезонные модели</a><a href="#winter">Зимние модели</a></nav>
+</dialog>
+<dialog id="detail" class="detail" aria-labelledby="product-title">
+  <button class="close-button" type="button">Закрыть</button>
+  <div id="detail-content"></div>
+</dialog>
+</body>
+</html>
